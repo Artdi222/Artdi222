@@ -1,0 +1,11 @@
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      contributionCalendar { totalContributions weeks { contributionDays { contributionCount date } } }
+    }
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+      totalCount
+      nodes { languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name } } } }
+    }
+  }
+}

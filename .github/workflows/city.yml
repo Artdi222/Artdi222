@@ -1,0 +1,38 @@
+name: Build contribution city
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch profile data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api graphql -F query=@theme/stats.graphql -f login="$GITHUB_REPOSITORY_OWNER" > stats.json
+
+      - name: Draw the city
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet fonttools brotli
+          .venv/bin/python theme/build.py city stats.json dist
+
+      - name: Push to output branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: output
+          publish_dir: ./dist
+          commit_message: "Update contribution city [skip ci]"
